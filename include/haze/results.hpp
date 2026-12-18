@@ -44,5 +44,7 @@ namespace haze {
     R_DEFINE_ERROR_RESULT(DeviceBusy,            20);
     R_DEFINE_ERROR_RESULT(TransactionCancelled,  21);
     R_DEFINE_ERROR_RESULT(DeviceReset,           22);
+    R_DEFINE_ERROR_RESULT(InvalidParentObject,   23);
+    R_DEFINE_ERROR_RESULT(InvalidDataset,        24);
 
 }

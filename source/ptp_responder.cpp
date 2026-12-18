@@ -120,6 +120,14 @@ namespace haze {
                 log_write("Error: Invalid storage ID.\n");
                 R_TRY(this->WriteResponse(PtpResponseCode_InvalidStorageId));
             }
+            R_CATCH(haze::ResultInvalidParentObject) {
+                log_write("Error: Invalid parent object.\n");
+                R_TRY(this->WriteResponse(PtpResponseCode_InvalidParentObject));
+            }
+            R_CATCH(haze::ResultInvalidDataset) {
+                log_write("Error: Invalid dataset.\n");
+                R_TRY(this->WriteResponse(PtpResponseCode_MtpInvalidDataset));
+            }
             R_CATCH(haze::ResultInvalidObjectId) {
                 log_write("Error: Invalid object ID.\n");
                 R_TRY(this->WriteResponse(PtpResponseCode_InvalidObjectHandle));
@@ -214,6 +222,8 @@ namespace haze {
         log_write("Force closing session.\n");
         if (m_session_open) {
             m_session_open = false;
+            m_send_object_id = 0;
+            m_send_prop_list.reset();
             m_object_database.Finalize();
         }
     }
