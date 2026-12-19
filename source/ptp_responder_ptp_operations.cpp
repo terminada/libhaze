@@ -479,9 +479,17 @@ namespace haze {
 
         const bool folder = format_code == PtpObjectFormatCode_Association;
         if (folder) {
-            R_TRY(Fs(obj).CreateDirectory(obj->GetName()));
+            const Result rc = Fs(obj).CreateDirectory(obj->GetName());
+            if (ams::fs::ResultPathAlreadyExists::Includes(rc)) {
+                /* Merge only real directories. A cached type may be stale. */
+                FileAttrType type;
+                R_TRY(Fs(obj).GetEntryType(obj->GetName(), std::addressof(type)));
+                R_UNLESS(type == FileAttrType_DIR, rc);
+            } else {
+                R_TRY(rc);
+                WriteCallbackFile(CallbackType_CreateFolder, obj->GetName());
+            }
             obj->SetType(FileAttrType_DIR);
-            WriteCallbackFile(CallbackType_CreateFolder, obj->GetName());
         } else {
             R_TRY(Fs(obj).CreateFile(obj->GetName(), size));
             obj->SetType(FileAttrType_FILE);
